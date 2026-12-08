@@ -288,7 +288,11 @@ function importuj({ bezNagran, naSucho, tezGithub }) {
       fs.copyFileSync(lekkie(www), path.join(KORZEN, cel));
       nagrania.push({ tytul: 'Krótka powtórka', opis: 'Najważniejsze z lekcji, bez książki', plik: cel, minuty: czasNagrania(www) });
     }
-    const pelne = path.join(dzialDir, 'audio/do-nauki-z-podrecznikiem', `${L.id}.mp3`);
+    // pełne nagranie: <id>.mp3 albo (od 2026-12-08, zasada Wojtka) „<nr lekcji>. Tytuł.mp3”
+    const pelne = (() => { const k = path.join(dzialDir, 'audio/do-nauki-z-podrecznikiem'); const a = path.join(k, `${L.id}.mp3`);
+      if (fs.existsSync(a) || !fs.existsSync(k)) return a;
+      const n = fs.readdirSync(k).find((x) => x.normalize('NFC').startsWith(`${L.lekcja_nr}. `) && x.endsWith('.mp3'));
+      return n ? path.join(k, n) : a; })();
     if (fs.existsSync(pelne)) {
       const cel = `nagrania/${id}.mp3`;
       const lekkiePelne = lekkie(pelne);
